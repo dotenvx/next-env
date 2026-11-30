@@ -1,6 +1,6 @@
 {
   "name": "@dotenvx/next-env",
-  "version": "3.1.5",
+  "version": "3.1.6",
   "description": "dotenvx drop-in replacement for @next/env",
   "license": "BSD-3-Clause",
   "homepage": "https://dotenvx.com/docs/nextjs/",
@@ -13,6 +13,7 @@
     "dist/index.cjs",
     "dist/dotenvx-*.node",
     "LICENSE",
+    "CHANGELOG.md",
     "README.md"
   ],
   "publishConfig": {

@@ -2,21 +2,13 @@
 
 *The secure dotenv*–from the creator of [`dotenv`](https://github.com/motdotla/dotenv).
 
-* Encrypt
-* Commit
-* Ship
+# dotenvx for Next.js
 
-[Install](https://dotenvx.com/docs/install) · [Quickstart](https://dotenvx.com/docs/nextjs/) · [Dotenvx on GitHub](https://github.com/dotenvx/dotenvx)
+`@dotenvx/next-env` loads encrypted `.env` files during Next.js startup, so values are available when server modules first run.
 
 ## Quickstart
 
-`@dotenvx/next-env` replaces Next.js’ `@next/env` loader. In your existing Next.js app, install it.
-
-```sh
-npm install @dotenvx/next-env@^3.0.0
-```
-
-Add the override to your app’s `package.json`.
+In an existing Next.js app, add this npm override to your root `package.json`. It tells Next.js to use dotenvx for its `@next/env` dependency.
 
 ```json
 {
@@ -26,65 +18,65 @@ Add the override to your app’s `package.json`.
 }
 ```
 
-Run `npm install` again to apply the override.
+Install the loader and confirm that `npm ls` shows `@next/env` as an alias of `@dotenvx/next-env`.
 
-`.env`
+```sh
+npm install @dotenvx/next-env@^3.0.0
+npm ls @next/env
+```
+
+Add this value to `.env` at the app root.
 
 ```dotenv
+# .env
 HELLO=World
 ```
 
-`app/api/hello/route.js`
+In an App Router project, create the following server route under `app/` (or `src/app/` if your app uses `src/`).
 
 ```js
+// app/api/hello/route.js
 export function GET() {
   return new Response(`Hello ${process.env.HELLO}`)
 }
 ```
 
-Run `npm run dev` and open `http://localhost:3000/api/hello` to see `Hello World`.
+Run `npm run dev` and visit `http://localhost:3000/api/hello`. The example returns `Hello World`. Next.js calls the loader automatically.
 
-- Prebuilt Node addons are included for macOS arm64/x64, Linux glibc arm64/x64,
-  and Windows x64.
-- Stored key lookup requires a compatible `dotenvx` CLI on `PATH`. Keys in
-  `process.env` and `.env.keys` work without the CLI.
-- Armor Enclave server-side decryption is unavailable in v3.
+## Encrypt and deploy
 
-&nbsp;
-
-## Usage
-
-*Install* the standalone `dotenvx` CLI on your `PATH`. The only dotenvx npm package your app needs is `@dotenvx/next-env`.
+With the dotenvx CLI installed, encrypt the example from the project root. [Install the CLI](https://dotenvx.com/docs/install)
 
 ```sh
-$ curl -sfS https://dotenvx.sh | sh
-◈ installed (2.38.2:/usr/local/bin/dotenvx)
+dotenvx encrypt -f .env
 ```
 
-*Encrypt* your secrets in `.env` files. The values become ciphertext and only your private key can unlock them.
+Restart the dev server and visit the same route. The loader reads the matching private key from `.env.keys`. Commit the encrypted `.env` (use `git add -f .env` if Next.js ignores it) and keep `.env.keys` out of version control. Set the matching private key, such as `DOTENV_PRIVATE_KEY`, in your deployment environment wherever Next.js needs the decrypted values, including the build if it reads them there. Keep secrets in server-only variables. Next.js exposes `NEXT_PUBLIC_*` values to the browser.
 
-```sh
-$ dotenvx encrypt
-◈ encrypted .env (039 BCA) via .env.keys ⛉
+## Which files load?
+
+Next.js uses the first value it finds in this order, relative to the app root.
+
+1. An existing `process.env` value
+2. `.env.<mode>.local`
+3. `.env.local` (skipped in test mode)
+4. `.env.<mode>`
+5. `.env`
+
+The mode is `development` for the dev server, `test` when `NODE_ENV=test`, and `production` for production builds and starts. This integration uses Next.js file discovery even when `DOTENV_FILE` or `DOTENV_PATH` is set.
+
+For a standalone tool that needs the same files, call the loader directly. The second argument selects development mode, as in `next dev`.
+
+```js
+const { loadEnvConfig } = require('@dotenvx/next-env')
+loadEnvConfig(process.cwd(), true)
 ```
 
-*Commit* your encrypted `.env` files with your code. Keep `.env.keys` out of git. The `-f` flag adds the encrypted file when your Next.js project ignores it.
+## Compatibility
 
-```sh
-$ git add -f .env
-$ git commit -m "encrypt .env"
-```
+The npm package includes prebuilt addons for macOS arm64/x64, Linux glibc arm64/x64, and Windows x64. Environment keys and `.env.keys` work without a CLI at runtime. Stored keys and Armor server-side decryption require a compatible `dotenvx` CLI on `PATH` with the `sdk` and corresponding custody features.
 
-*Ship* your code and secrets together. Dotenvx uses your private key to decrypt and inject your secrets just-in-time to your code.
-
-```sh
-$ npm run dev
-⟐ injected env (2) from .env (039 BCA) via .env.keys ⛉
-```
-
-Set the matching private key, such as `DOTENV_PRIVATE_KEY`, in your deployment environment.
-
-&nbsp;
+[Next.js guide](https://dotenvx.com/docs/nextjs/) · [Changelog](CHANGELOG.md)
 
 ## Design
 
