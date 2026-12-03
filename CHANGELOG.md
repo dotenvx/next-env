@@ -4,6 +4,8 @@ Release notes for the 3.x line of `@dotenvx/next-env`.
 
 ## Unreleased
 
+- Add built-in ML-KEM-768/AES-256-GCM envelope support through the shared primitives and SDK, including Base64 public keys and private seeds.
+
 ## 3.1.6 (2026-11-30)
 
 - Accept Classic private keys with v3 ciphertext and v3 private keys with Classic ciphertext.
